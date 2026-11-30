@@ -24,6 +24,15 @@ describe('buildAiIndexOnboardingPrompt', () => {
     expect(prompt).toContain('GET /api/context_engine/ai_index/my-ai-index/_describe');
   });
 
+  it('accepts an empty field list from describe, because a new AI index has none yet', () => {
+    const prompt = buildAiIndexOnboardingPrompt(params);
+
+    expect(prompt).toContain(
+      'confirm it returns without an error. A new AI index has no fields yet'
+    );
+    expect(prompt).not.toContain('confirm a real field list comes back');
+  });
+
   it('hooks up memory and asks for a first conversation, only with memory on', () => {
     const withMemory = buildAiIndexOnboardingPrompt({ ...params, isMemoryEnabled: true });
     const withoutMemory = buildAiIndexOnboardingPrompt(params);
