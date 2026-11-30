@@ -70,6 +70,8 @@ interface SetupWizardStepLayoutProps extends SetupWizardStepLayoutControls {
   canContinue?: boolean;
   /** True once the user changed something in the step, so the primary button saves it. */
   hasChanges?: boolean;
+  /** False: the step can never be done, so Continue shows right away instead of Skip. */
+  canBeDone?: boolean;
   /** Saves the step's changes on Continue. Resolves false when saving failed. */
   onSave?: () => Promise<boolean>;
   children: ReactNode;
@@ -89,6 +91,7 @@ export const SetupWizardStepLayout = ({
   onContinue,
   canContinue = isDone || step.isOptional === true,
   hasChanges = false,
+  canBeDone = true,
   onSave,
   children,
 }: SetupWizardStepLayoutProps) => {
@@ -97,7 +100,7 @@ export const SetupWizardStepLayout = ({
   } = useKibana();
   const { id, texts, isOptional } = step;
   // One primary button: Skip while the step is untouched and not done, else Continue.
-  const isSkipping = !isDone && !hasChanges;
+  const isSkipping = canBeDone && !isDone && !hasChanges;
 
   return (
     <EuiPanel hasBorder paddingSize="none" data-test-subj={`contextSetupWizardPanel-${id}`}>
