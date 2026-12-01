@@ -1797,7 +1797,7 @@ describe('AiIndexDetailPage', () => {
           'Not connected'
         );
         expect(screen.getByTestId('contextOnboardingPromptCodeBlock')).toHaveTextContent(
-          'save a test memory'
+          'run a short example conversation'
         );
       });
 
@@ -1832,8 +1832,25 @@ describe('AiIndexDetailPage', () => {
         ).not.toBeInTheDocument();
         expect(screen.queryByTestId('contextOnboardingWaitingForAgent')).not.toBeInTheDocument();
         expect(screen.getByTestId('contextOnboardingPromptCodeBlock')).not.toHaveTextContent(
-          'save a test memory'
+          'run a short example conversation'
         );
+      });
+
+      it('holds the lower Overview with a placeholder while the memory count loads', async () => {
+        mockUseListKi.mockImplementation(({ type }: { type?: string }) =>
+          type?.startsWith('memory.')
+            ? { ...defaultListKiMock, total: 0, isLoading: true }
+            : defaultListKiMock
+        );
+        const services = createServices();
+        services.http.get.mockResolvedValue(aiIndex);
+
+        renderWithProviders(services);
+
+        await waitForAiIndexDetailLoaded();
+
+        expect(screen.getByTestId('contextAiIndexOverviewLowerLoading')).toBeInTheDocument();
+        expect(screen.queryByTestId('contextOnboardingConnectAgentPanel')).not.toBeInTheDocument();
       });
 
       it('shows no badge once an agent is connected', async () => {
