@@ -262,6 +262,17 @@ describe('recall routes', () => {
       expect(response.ok).toHaveBeenCalledWith({ body: emptyResponse });
     });
 
+    it('passes no userId to the client when user_id is left out, so it recalls for the caller', async () => {
+      await callRoute({ query: 'Why is checkout slow?', include: ['ai_index:*'] });
+
+      expect(recallInput()).toEqual({
+        query: 'Why is checkout slow?',
+        userId: undefined,
+        include: ['ai_index:*'],
+      });
+      expect(response.ok).toHaveBeenCalledWith({ body: emptyResponse });
+    });
+
     it('passes the session ids and token budget, and returns results with optional fields', async () => {
       const jsonResponse: RecallJsonResponse = {
         results: [
@@ -396,6 +407,10 @@ describe('recall routes', () => {
       expect(() => validateBody(valid)).not.toThrow();
     });
 
+    it('accepts a request without user_id', () => {
+      expect(() => validateBody({ query: 'q', include: ['session_events'] })).not.toThrow();
+    });
+
     it.each([MIN_RECALL_TOKEN_BUDGET, MAX_RECALL_TOKEN_BUDGET])(
       'accepts a full request with token_budget %d',
       (tokenBudget) => {
@@ -415,7 +430,6 @@ describe('recall routes', () => {
       ['a missing query', { user_id: 'u1', include: ['session_events'] }],
       ['a blank query', { ...valid, query: '   ' }],
       ['an over-long query', { ...valid, query: tooLong(MAX_RECALL_QUERY_LENGTH) }],
-      ['a missing user_id', { query: 'q', include: ['session_events'] }],
       ['a blank user_id', { ...valid, user_id: ' ' }],
       ['an over-long user_id', { ...valid, user_id: tooLong(MAX_MEMORY_USER_ID_LENGTH) }],
       ['a missing include', { query: 'q', user_id: 'u1' }],

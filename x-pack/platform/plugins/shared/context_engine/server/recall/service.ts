@@ -44,8 +44,10 @@ export interface CreateRecallServiceParams {
   readonly getNow?: () => number;
 }
 
+export type ResolvedRecallRequest = RecallRequest & { user_id: string };
+
 export interface RecallService {
-  recall(context: RecallContext, request: RecallRequest): Promise<RecallJsonResponse>;
+  recall(context: RecallContext, request: ResolvedRecallRequest): Promise<RecallJsonResponse>;
 }
 
 const RECALL_CANDIDATE_POOL_SIZE = 100;
