@@ -12,7 +12,7 @@ import { useChatAgents } from '../../../../hooks/use_chat_agents';
 import { useKibanaUrl } from '../../../../hooks/use_kibana_url';
 import { useMemoryEnabled } from '../../../../hooks/use_memory_enabled';
 import { ConnectAgentPanel } from '../../connect_agent_panel';
-import { buildAiIndexOnboardingPrompt } from '../../onboarding_prompt';
+import { buildConnectAgentPrompts } from '../../connect_agent_prompts';
 import { SetupWizardStepLayout } from '../setup_wizard_step_layout';
 import type { SetupWizardStep, SetupWizardStepContentProps } from '../types';
 
@@ -39,9 +39,9 @@ const saveAndFinishLabel = i18n.translate('xpack.contextEngine.setupWizard.conne
 const ConnectStepContent = ({ aiIndex, layout }: SetupWizardStepContentProps) => {
   const isMemoryEnabled = useMemoryEnabled();
   const { kibanaUrl } = useKibanaUrl();
-  const prompt = useMemo(
+  const prompts = useMemo(
     () =>
-      buildAiIndexOnboardingPrompt({
+      buildConnectAgentPrompts({
         aiIndexId: aiIndex.id,
         aiIndexDest: aiIndex.dest.value,
         kibanaUrl,
@@ -77,7 +77,7 @@ const ConnectStepContent = ({ aiIndex, layout }: SetupWizardStepContentProps) =>
       {...(!isAvailable && { description: descriptionWithoutChat })}
     >
       <ConnectAgentPanel
-        prompt={prompt}
+        prompts={prompts}
         hasMemory={layout.isDone}
         variant="embedded"
         ebtElement={CONTEXT_ENGINE_UI_EBT.element.aiIndexDetailPageSetupWizard}
