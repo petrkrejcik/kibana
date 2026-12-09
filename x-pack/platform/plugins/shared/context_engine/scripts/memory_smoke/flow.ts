@@ -49,7 +49,6 @@ export interface RememberBody {
 
 export interface RecallPollOptions {
   query: string;
-  /** Leave out to recall for the caller. */
   userId?: string;
   aiIndexId: string;
   matches: (content: string) => boolean;
